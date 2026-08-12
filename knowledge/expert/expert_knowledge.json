@@ -1,0 +1,54 @@
+[
+  {
+    "id": "expert:external_loads:matlab_converter",
+    "title": "Expert guidance: MATLAB force plate to OpenSim external loads",
+    "concept": "MATLAB OpenSim external loads conversion",
+    "question": "How should a MATLAB function convert force-plate data into an OpenSim external loads file?",
+    "description": "A MATLAB converter should transform force-plate measurements into the coordinate system, units, timing, and column conventions required by the OpenSim external-load setup. The implementation should preserve the measured force, center of pressure, and free moment when available, while explicitly documenting the laboratory-to-OpenSim coordinate transformation and the mapping of each load to the receiving body.",
+    "answer": "Implement the converter as a staged pipeline: validate the input force-plate data and units; identify the active force-plate contact and associated foot; transform force, center-of-pressure, and free-moment vectors from the force-plate laboratory frame into the OpenSim model frame; construct a time column with the same time range and sampling convention as the kinematic data; write uniquely named force, point, and torque columns to a .sto or compatible data file; and generate an ExternalLoads XML file that maps those columns to the appropriate foot/body. The MATLAB function should not silently assume coordinate conventions. Make the transformation matrix, units, force-plate assignment, body name, and output paths explicit function inputs or configuration parameters. Validate the resulting file by checking dimensions, finite values, time monotonicity, units, coordinate transformations, contact intervals, and force/moment plausibility before using it for inverse dynamics.",
+    "implementation_notes": [
+      "Use a function interface that accepts force-plate data, time, force-plate geometry or coordinate information, coordinate transformation parameters, body assignment, and output paths.",
+      "Represent force as three components and center of pressure as three components when available.",
+      "Represent free moment or torque when it is available and required by the intended analysis.",
+      "Apply the same explicitly defined laboratory-to-OpenSim coordinate transformation consistently to force, point, and moment quantities.",
+      "Do not assume that force-plate axes match OpenSim axes.",
+      "Preserve the original measurement data and write a separate processed output file.",
+      "Use unique and predictable OpenSim column labels for each force-plate load.",
+      "Create an ExternalLoads XML configuration that references the processed data file and maps force, point, and torque columns to the appropriate OpenSim body.",
+      "Use the actual OpenSim body name rather than assuming a generic name.",
+      "Ensure the external-load time range is compatible with the inverse-kinematics motion file.",
+      "For ambiguous contacts, assign the plate using the established contact rule rather than simply assigning plates by physical left/right location.",
+      "For a foot contact, use the force plate for which all markers associated with that foot remain within the plate boundaries for the relevant heel-strike-to-toe-off interval.",
+      "Record ambiguous or overlapping contacts rather than silently making an arbitrary assignment.",
+      "Keep coordinate transformations and force-plate conventions configurable so the function can be reused across projects."
+    ],
+    "validation_checks": [
+      "Input arrays have compatible lengths.",
+      "Time is finite and monotonically increasing.",
+      "Force, center-of-pressure, and moment values are finite where expected.",
+      "Force and moment units are explicitly specified.",
+      "The laboratory-to-OpenSim coordinate transformation is explicitly defined.",
+      "The receiving OpenSim body exists in the intended model.",
+      "External-load column labels are unique.",
+      "The generated data file contains the expected number of columns.",
+      "The external-load XML references the correct data file.",
+      "Force-plate contact intervals are consistent with gait events.",
+      "The resulting force and moment magnitudes are physically plausible.",
+      "The external-load and kinematic time ranges overlap appropriately."
+    ],
+    "generalizable": true,
+    "source": "expert_engineer",
+    "project": null,
+    "tags": [
+      "matlab",
+      "force_plate",
+      "external_loads",
+      "opensim",
+      "grf",
+      "center_of_pressure",
+      "free_moment",
+      "coordinate_transform",
+      "inverse_dynamics"
+    ]
+  }
+]

@@ -1,0 +1,84 @@
+{
+  "inverse_kinematics": {
+    "purpose": "Estimate model generalized coordinates that reproduce observed marker trajectories.",
+    "requires": [
+      "musculoskeletal model",
+      "marker trajectories"
+    ],
+    "produces": [
+      "time histories of model coordinates"
+    ],
+    "concepts": [
+      "kinematics",
+      "marker_tracking",
+      "joint_coordinates"
+    ]
+  },
+
+  "inverse_dynamics": {
+    "purpose": "Estimate generalized forces required to produce observed motion given the model and external forces.",
+    "requires": [
+      "musculoskeletal model",
+      "kinematic trajectories",
+      "external loads"
+    ],
+    "produces": [
+      "generalized forces",
+      "joint loading quantities"
+    ],
+    "concepts": [
+      "dynamics",
+      "joint_moments",
+      "external_forces"
+    ]
+  },
+
+  "ground_reaction_forces": {
+    "purpose": "Represent forces and moments applied to the subject through contact with the ground.",
+    "requires": [
+      "force-platform measurements"
+    ],
+    "produces": [
+      "force trajectories",
+      "center-of-pressure information",
+      "free-moment information when available"
+    ],
+    "concepts": [
+      "external_forces",
+      "foot_contact",
+      "force_plate"
+    ]
+  },
+
+  "gait_cycle_normalization": {
+    "purpose": "Represent trial data on a common normalized gait-cycle domain for across-trial or across-subject comparison.",
+    "requires": [
+      "gait events",
+      "time-series data"
+    ],
+    "produces": [
+      "normalized gait-cycle trajectories"
+    ],
+    "concepts": [
+      "gait_events",
+      "time_normalization",
+      "trial_comparison"
+    ]
+  },
+
+  "subject_level_reduction": {
+    "purpose": "Reduce repeated trials to an analysis unit appropriate to the experimental design.",
+    "requires": [
+      "trial-level measurements",
+      "subject identifiers"
+    ],
+    "produces": [
+      "subject-level measurements"
+    ],
+    "concepts": [
+      "experimental_unit",
+      "repeated_trials",
+      "statistics"
+    ]
+  }
+}

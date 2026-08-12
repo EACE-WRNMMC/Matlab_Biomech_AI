@@ -1,0 +1,11 @@
+{
+  "authority": "implementation_example_only",
+
+  "rules": [
+    "Examples may demonstrate how tools are used.",
+    "Examples may not establish biomechanical truth.",
+    "Examples may not establish OpenSim API truth.",
+    "Examples may not determine the user's desired analysis.",
+    "Examples may be used to propose implementation patterns."
+  ]
+}

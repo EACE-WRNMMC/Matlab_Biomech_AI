@@ -1,0 +1,30 @@
+{
+  "MatlabStaticOptimization": {
+    "role": "static optimization library",
+    "stage": "toolbox"
+  },
+  "MoCapTools": {
+    "role": "OpenSim MATLAB API wrapper and biomechanics toolbox",
+    "stage": "toolbox"
+  },
+  "OI": {
+    "role": "biomechanics research project",
+    "stage": "project"
+  },
+  "OpenSim": {
+    "role": "OpenSim documentation and software reference",
+    "stage": "documentation"
+  },
+  "SFxO": {
+    "role": "biomechanics research project",
+    "stage": "project"
+  },
+  "SlackMatlab": {
+    "role": "MATLAB utility library",
+    "stage": "toolbox"
+  },
+  "SpineHealth": {
+    "role": "biomechanics research project",
+    "stage": "project"
+  }
+}

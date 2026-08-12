@@ -1,0 +1,1123 @@
+[
+  {
+    "name": "simpleOptimizerExample",
+    "relative_path": "OpenSim/4.5/Code/Matlab/simpleOptimizerExample.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Optimization"
+    ]
+  },
+  {
+    "name": "prescribeMotionInModel",
+    "relative_path": "OpenSim/4.5/Code/Matlab/prescribeMotionInModel.m",
+    "functions": [
+      "prescribeMotionInModel",
+      "to",
+      "to",
+      "method",
+      "and",
+      "of"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": []
+  },
+  {
+    "name": "pendulum_marker_positions",
+    "relative_path": "OpenSim/4.5/Code/Matlab/pendulum_marker_positions.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Markers"
+    ]
+  },
+  {
+    "name": "setupAndRunIKBatchExample",
+    "relative_path": "OpenSim/4.5/Code/Matlab/setupAndRunIKBatchExample.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Inverse Kinematics",
+      "Running"
+    ]
+  },
+  {
+    "name": "createActuatorsFile",
+    "relative_path": "OpenSim/4.5/Code/Matlab/createActuatorsFile.m",
+    "functions": [
+      "createActuatorsFile",
+      "to"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Actuators"
+    ]
+  },
+  {
+    "name": "matrixConversions",
+    "relative_path": "OpenSim/4.5/Code/Matlab/matrixConversions.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": []
+  },
+  {
+    "name": "simpleOptimizerObjectiveFunction",
+    "relative_path": "OpenSim/4.5/Code/Matlab/simpleOptimizerObjectiveFunction.m",
+    "functions": [
+      "f"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Optimization"
+    ]
+  },
+  {
+    "name": "strengthScaler",
+    "relative_path": "OpenSim/4.5/Code/Matlab/strengthScaler.m",
+    "functions": [
+      "strengthScaler"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Scaling"
+    ]
+  },
+  {
+    "name": "TugOfWar_CompleteRunVisualize",
+    "relative_path": "OpenSim/4.5/Code/Matlab/TugOfWar_CompleteRunVisualize.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Running"
+    ]
+  },
+  {
+    "name": "configureOpenSim",
+    "relative_path": "OpenSim/4.5/Code/Matlab/configureOpenSim.m",
+    "functions": [
+      "configureOpenSim",
+      "may",
+      "does",
+      "adds",
+      "tries",
+      "requires",
+      "uiGetOpenSimFolder",
+      "returns",
+      "was",
+      "rmPrev",
+      "searchForOpenSimString",
+      "checkSystemInfo",
+      "cleanMatlabSearchPath",
+      "showMessage"
+    ],
+    "imports": [],
+    "topics": []
+  },
+  {
+    "name": "KneeReflex",
+    "relative_path": "OpenSim/4.5/Code/Matlab/KneeReflex.m",
+    "functions": [],
+    "imports": [],
+    "topics": []
+  },
+  {
+    "name": "setupAndRunAnalyzeBatchExample",
+    "relative_path": "OpenSim/4.5/Code/Matlab/setupAndRunAnalyzeBatchExample.m",
+    "functions": [
+      "define"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Running"
+    ]
+  },
+  {
+    "name": "plotMuscleFLCurves",
+    "relative_path": "OpenSim/4.5/Code/Matlab/plotMuscleFLCurves.m",
+    "functions": [
+      "plotMuscleFLCurves",
+      "for",
+      "plotMuscleFLCurves",
+      "muscle",
+      "getForceLength",
+      "gets"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*",
+      "import org.opensim.modeling.*  % Import OpenSim libraries.",
+      "import org.opensim.modeling.*  % Import OpenSim libraries."
+    ],
+    "topics": []
+  },
+  {
+    "name": "build_and_simulate_simple_arm",
+    "relative_path": "OpenSim/4.5/Code/Matlab/build_and_simulate_simple_arm.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "IMU"
+    ]
+  },
+  {
+    "name": "examplePointMass",
+    "relative_path": "OpenSim/4.5/Code/Matlab/examplePointMass.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": []
+  },
+  {
+    "name": "KneeReflex_answers",
+    "relative_path": "OpenSim/4.5/Code/Matlab/KneeReflex_answers.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": []
+  },
+  {
+    "name": "OpenSimCreateTugOfWarModel",
+    "relative_path": "OpenSim/4.5/Code/Matlab/OpenSimCreateTugOfWarModel.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": []
+  },
+  {
+    "name": "wiringInputsAndOutputsWithTableReporter",
+    "relative_path": "OpenSim/4.5/Code/Matlab/wiringInputsAndOutputsWithTableReporter.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": []
+  },
+  {
+    "name": "c3dExport",
+    "relative_path": "OpenSim/4.5/Code/Matlab/c3dExport.m",
+    "functions": [
+      "c3dExport",
+      "names"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "C3D"
+    ]
+  },
+  {
+    "name": "loadFilterCropArray",
+    "relative_path": "OpenSim/4.5/Code/Matlab/CustomStaticOptimization/loadFilterCropArray.m",
+    "functions": [
+      "loadFilterCropArray"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Optimization",
+      "Residual Reduction"
+    ]
+  },
+  {
+    "name": "CustomStaticOptimization",
+    "relative_path": "OpenSim/4.5/Code/Matlab/CustomStaticOptimization/CustomStaticOptimization.m",
+    "functions": [
+      "included",
+      "also",
+      "here"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Optimization"
+    ]
+  },
+  {
+    "name": "osimMocoTrajectoryReport",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Utilities/osimMocoTrajectoryReport.m",
+    "functions": [
+      "self",
+      "reportFilepath",
+      "plotKinematics",
+      "plotActivations",
+      "plotNormalizedTendonForces",
+      "plotAuxiliaryDerivatives",
+      "plotControls",
+      "plotMultipliers",
+      "plotParameters",
+      "plotVariables",
+      "var",
+      "ax",
+      "bilateralize",
+      "label",
+      "fig",
+      "index"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco"
+    ]
+  },
+  {
+    "name": "osimVec3FromArray",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Utilities/osimVec3FromArray.m",
+    "functions": [
+      "vec"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Residual Reduction"
+    ]
+  },
+  {
+    "name": "osimC3D",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Utilities/osimC3D.m",
+    "functions": [
+      "self",
+      "p",
+      "n",
+      "location",
+      "rate",
+      "rate",
+      "n",
+      "n",
+      "t",
+      "t",
+      "name",
+      "filedirectory",
+      "table",
+      "table",
+      "getAsStructs",
+      "rotateData",
+      "convertMillimeters2Meters",
+      "to",
+      "writeTRC",
+      "writeMOT",
+      "setMarkers",
+      "setForces",
+      "rotateTable",
+      "outputPath",
+      "to"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*",
+      "import org.opensim.modeling.*",
+      "import org.opensim.modeling.*",
+      "import org.opensim.modeling.*",
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "C3D"
+    ]
+  },
+  {
+    "name": "osimSimulate",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Utilities/osimSimulate.m",
+    "functions": [
+      "osimSimulate",
+      "will"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "IMU"
+    ]
+  },
+  {
+    "name": "osimVec3ToArray",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Utilities/osimVec3ToArray.m",
+    "functions": [
+      "vec"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Residual Reduction"
+    ]
+  },
+  {
+    "name": "osimList2MatlabCell",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Utilities/osimList2MatlabCell.m",
+    "functions": [
+      "matlabcellarray"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": []
+  },
+  {
+    "name": "osimTableToStruct",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Utilities/osimTableToStruct.m",
+    "functions": [
+      "structdata",
+      "only"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": []
+  },
+  {
+    "name": "osimTableFromStruct",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Utilities/osimTableFromStruct.m",
+    "functions": [
+      "timeseriesosimtable"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": []
+  },
+  {
+    "name": "exampleMinimizeJointReaction",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/exampleMinimizeJointReaction.m",
+    "functions": [
+      "exampleMinimizeJointReaction",
+      "solution",
+      "adds",
+      "model",
+      "spatialVecFlat"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco"
+    ]
+  },
+  {
+    "name": "examplePrototypeCustomGoal",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/examplePrototypeCustomGoal.m",
+    "functions": [
+      "value",
+      "integrand",
+      "value",
+      "over",
+      "goalValue"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco"
+    ]
+  },
+  {
+    "name": "exampleSlidingMass",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/exampleSlidingMass.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Inverse Dynamics",
+      "Moco"
+    ]
+  },
+  {
+    "name": "exampleOptimizeMass",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/exampleOptimizeMass.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco",
+      "Optimization"
+    ]
+  },
+  {
+    "name": "examplePolynomialPathFitter",
+    "relative_path": "OpenSim/4.5/Code/Matlab/PolynomialPathFitter/examplePolynomialPathFitter.m",
+    "functions": [
+      "examplePolynomialPathFitter",
+      "plotResults",
+      "plotCoordinateSamples",
+      "plotPathLengths",
+      "plotMomentArms",
+      "convertStdVectorDoubleToMat"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": []
+  },
+  {
+    "name": "RunHopper_answers",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/RunHopper_answers.m",
+    "functions": [
+      "builds"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Running"
+    ]
+  },
+  {
+    "name": "InteractiveHopperSettings",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/InteractiveHopperSettings.m",
+    "functions": [
+      "InteractiveHopperSettings",
+      "loadHandles",
+      "saveHandles",
+      "S",
+      "S"
+    ],
+    "imports": [],
+    "topics": []
+  },
+  {
+    "name": "InteractiveHopperParameters",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/InteractiveHopperParameters.m",
+    "functions": [
+      "InteractiveHopperParameters",
+      "handle",
+      "getParameterFunction",
+      "to",
+      "controls",
+      "to",
+      "passiveSlider",
+      "to",
+      "activeSlider",
+      "to",
+      "passive",
+      "to",
+      "activeControl",
+      "to",
+      "activePropMyo",
+      "averageJoe",
+      "arnold",
+      "katieLedecky"
+    ],
+    "imports": [],
+    "topics": []
+  },
+  {
+    "name": "BuildCustomHopper",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/BuildCustomHopper.m",
+    "functions": [
+      "BuildCustomHopper",
+      "is"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": []
+  },
+  {
+    "name": "RunHopper",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/RunHopper.m",
+    "functions": [
+      "builds"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Running"
+    ]
+  },
+  {
+    "name": "RunHopperWithDevice",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/RunHopperWithDevice.m",
+    "functions": [
+      "builds",
+      "builds"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Running"
+    ]
+  },
+  {
+    "name": "BuildHopper",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/BuildHopper.m",
+    "functions": [
+      "hopper",
+      "to"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": []
+  },
+  {
+    "name": "OptimizeHopper",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/OptimizeHopper.m",
+    "functions": [
+      "OptimizeHopper",
+      "implements",
+      "f",
+      "that",
+      "hopper",
+      "called",
+      "constructControls",
+      "calls",
+      "plotSolution"
+    ],
+    "imports": [],
+    "topics": [
+      "Optimization"
+    ]
+  },
+  {
+    "name": "InteractiveHopper",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/InteractiveHopper.m",
+    "functions": [
+      "varargout",
+      "named",
+      "info",
+      "InteractiveHopper_OpeningFcn",
+      "varargout",
+      "simulate_Callback",
+      "without_device_Callback",
+      "with_device_Callback",
+      "average_joe_Callback",
+      "arnold_Callback",
+      "katie_ledecky_Callback",
+      "setMuscle",
+      "new_musc_excitation_Callback",
+      "new_device_control_Callback",
+      "rgbFaded",
+      "clear_Callback",
+      "enable_passive_Callback",
+      "passive_slider_Callback",
+      "setPassive",
+      "setField",
+      "enable",
+      "enable_active_Callback",
+      "active_slider_Callback",
+      "setActive",
+      "active_as_prop_myo_Callback",
+      "reset_Callback",
+      "save_setup_Callback",
+      "load_setup_Callback",
+      "getUserControl",
+      "of",
+      "updateList",
+      "resetControlAxes",
+      "resetResultsAxes",
+      "setMuscleExcitation",
+      "setDeviceControl",
+      "hideDeviceControls",
+      "showDeviceControls",
+      "active_patella_wrap_Callback",
+      "max_jump_recent_Callback",
+      "max_jump_recent_CreateFcn",
+      "max_jump_best_Callback",
+      "max_jump_best_CreateFcn",
+      "control_axes_CreateFcn",
+      "passive_patella_wrap_Callback",
+      "passive_slider_CreateFcn",
+      "visualize_Callback",
+      "results_axes_CreateFcn",
+      "max_isometric_force_Callback",
+      "active_slider_CreateFcn",
+      "max_isometric_force_CreateFcn",
+      "optimal_fiber_length_Callback",
+      "optimal_fiber_length_CreateFcn",
+      "stiffness_Callback",
+      "stiffness_CreateFcn",
+      "passive_mass_Callback",
+      "passive_mass_CreateFcn",
+      "tendon_slack_length_Callback",
+      "tendon_slack_length_CreateFcn",
+      "muscle_mass_Callback",
+      "muscle_mass_CreateFcn",
+      "tension_or_gain_Callback",
+      "tension_or_gain_text_CreateFcn",
+      "device_cost_limit_Callback",
+      "device_cost_limit_CreateFcn",
+      "active_mass_Callback",
+      "active_mass_CreateFcn",
+      "setup_CreateFcn",
+      "tension_or_gain_CreateFcn",
+      "setup_Callback",
+      "run_counter_Callback",
+      "run_counter_CreateFcn"
+    ],
+    "imports": [],
+    "topics": []
+  },
+  {
+    "name": "EvaluateHopper",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/EvaluateHopper.m",
+    "functions": [
+      "EvaluateHopper",
+      "by"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": []
+  },
+  {
+    "name": "BuildDevice",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/BuildDevice.m",
+    "functions": [
+      "device",
+      "to"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": []
+  },
+  {
+    "name": "RunHopperWithDevice_answers",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Hopper_Device/RunHopperWithDevice_answers.m",
+    "functions": [
+      "builds",
+      "builds"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Running"
+    ]
+  },
+  {
+    "name": "buildWalker",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Dynamic_Walker_Builder/buildWalker.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Walking"
+    ]
+  },
+  {
+    "name": "buildWalker_Complete",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Dynamic_Walker_Builder/buildWalker_Complete.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Walking"
+    ]
+  },
+  {
+    "name": "IMUDataConversion",
+    "relative_path": "OpenSim/4.5/Code/Matlab/OpenSenseExample/IMUDataConversion.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "IMU"
+    ]
+  },
+  {
+    "name": "OpenSense_OrientationTracking",
+    "relative_path": "OpenSim/4.5/Code/Matlab/OpenSenseExample/OpenSense_OrientationTracking.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": []
+  },
+  {
+    "name": "OpenSense_CalibrateModel",
+    "relative_path": "OpenSim/4.5/Code/Matlab/OpenSenseExample/OpenSense_CalibrateModel.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": []
+  },
+  {
+    "name": "example2DWalkingMetabolics",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/example2DWalking/example2DWalkingMetabolics.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco",
+      "Walking"
+    ]
+  },
+  {
+    "name": "example2DWalking",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/example2DWalking/example2DWalking.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco",
+      "Walking"
+    ]
+  },
+  {
+    "name": "example2DWalkingStepAsymmetry",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/example2DWalking/example2DWalkingStepAsymmetry.m",
+    "functions": [
+      "example2DWalkingStepAsymmetry",
+      "stepTimeAsymmetry",
+      "which",
+      "computeStepAsymmetryValues",
+      "stepLengthAsymmetry",
+      "computeStepAsymmetryValues",
+      "findHeelStrikeIndex",
+      "computeStepLength"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco",
+      "Walking"
+    ]
+  },
+  {
+    "name": "exampleMocoTrack",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/example3DWalking/exampleMocoTrack.m",
+    "functions": [
+      "exampleMocoTrack",
+      "torqueDrivenMarkerTracking",
+      "to",
+      "muscleDrivenStateTracking"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco",
+      "Walking"
+    ]
+  },
+  {
+    "name": "exampleMocoInverse",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/example3DWalking/exampleMocoInverse.m",
+    "functions": [
+      "exampleMocoInverse",
+      "solveMocoInverse",
+      "solveMocoInverseWithEMG"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco",
+      "Walking"
+    ]
+  },
+  {
+    "name": "exampleMarkerTracking10DOF",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/exampleMarkerTracking10DOF/exampleMarkerTracking10DOF.m",
+    "functions": [
+      "exampleMarkerTracking10DOF",
+      "addCoordinateActuator"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Markers",
+      "Moco"
+    ]
+  },
+  {
+    "name": "mocoPlotTrajectory",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/exampleSquatToStand/mocoPlotTrajectory.m",
+    "functions": [
+      "mocoPlotTrajectory"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco"
+    ]
+  },
+  {
+    "name": "exampleSquatToStand",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/exampleSquatToStand/exampleSquatToStand.m",
+    "functions": [
+      "exampleSquatToStand",
+      "supports",
+      "provided",
+      "provided",
+      "addCoordinateActuator",
+      "getTorqueDrivenModel",
+      "getMuscleDrivenModel",
+      "compareInverseSolutions"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco"
+    ]
+  },
+  {
+    "name": "exampleSquatToStand_answers",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/exampleSquatToStand/exampleSquatToStand_answers.m",
+    "functions": [
+      "exampleSquatToStand_answers",
+      "supports",
+      "provided",
+      "provided",
+      "addCoordinateActuator",
+      "getTorqueDrivenModel",
+      "getMuscleDrivenModel",
+      "compareInverseSolutions"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Moco"
+    ]
+  },
+  {
+    "name": "exampleEMGTracking",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/exampleEMGTracking/exampleEMGTracking.m",
+    "functions": [
+      "exampleEMGTracking",
+      "definition",
+      "addCoordinateActuator",
+      "getWalkingModel",
+      "compareSolutionToEMG"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "EMG",
+      "Moco"
+    ]
+  },
+  {
+    "name": "exampleEMGTracking_answers",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/exampleEMGTracking/exampleEMGTracking_answers.m",
+    "functions": [
+      "exampleEMGTracking_answers",
+      "definition",
+      "addCoordinateActuator",
+      "getWalkingModel",
+      "compareSolutionToEMG"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "EMG",
+      "Moco"
+    ]
+  },
+  {
+    "name": "exampleIMUTracking_answers",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/exampleSquatToStand/exampleIMUTracking/exampleIMUTracking_answers.m",
+    "functions": [
+      "exampleIMUTracking_answers",
+      "definition",
+      "addIMUFrame",
+      "addModelIMUs",
+      "supports",
+      "included",
+      "provided",
+      "addCoordinateActuator",
+      "getTorqueDrivenSquatToStandModel",
+      "addIMUFrame",
+      "plotAccelerationSignals"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "IMU",
+      "Moco"
+    ]
+  },
+  {
+    "name": "exampleIMUTracking",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Moco/exampleSquatToStand/exampleIMUTracking/exampleIMUTracking.m",
+    "functions": [
+      "exampleIMUTracking",
+      "definition",
+      "addIMUFrame",
+      "addModelIMUs",
+      "supports",
+      "included",
+      "provided",
+      "addCoordinateActuator",
+      "getTorqueDrivenSquatToStandModel",
+      "addIMUFrame",
+      "plotAccelerationSignals"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;",
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "IMU",
+      "Moco"
+    ]
+  },
+  {
+    "name": "CreateWalkingModelEnvironment",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Dynamic_Walker_Challenge/UserFunctions/CreateWalkingModelEnvironment.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Walking"
+    ]
+  },
+  {
+    "name": "DesignMainStarter",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Dynamic_Walker_Challenge/UserFunctions/DesignMainStarter.m",
+    "functions": [
+      "to"
+    ],
+    "imports": [
+      "import org.opensim.modeling.*;"
+    ],
+    "topics": [
+      "Walking"
+    ]
+  },
+  {
+    "name": "AddCustomFeet",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Dynamic_Walker_Challenge/UserFunctions/AddCustomFeet.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Walking"
+    ]
+  },
+  {
+    "name": "AddClutchedPathSpring",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Dynamic_Walker_Challenge/UserFunctions/AddClutchedPathSpring.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Walking"
+    ]
+  },
+  {
+    "name": "AddExpressionPointToPointForceMagnets",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Dynamic_Walker_Challenge/UserFunctions/AddExpressionPointToPointForceMagnets.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "External Loads",
+      "Walking"
+    ]
+  },
+  {
+    "name": "PlotOpenSimData",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Dynamic_Walker_Challenge/UserFunctions/PlotOpenSimData.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Walking"
+    ]
+  },
+  {
+    "name": "AddPathSpring",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Dynamic_Walker_Challenge/UserFunctions/AddPathSpring.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "Walking"
+    ]
+  },
+  {
+    "name": "AddSpringGeneralizedForce",
+    "relative_path": "OpenSim/4.5/Code/Matlab/Dynamic_Walker_Challenge/UserFunctions/AddSpringGeneralizedForce.m",
+    "functions": [],
+    "imports": [
+      "import org.opensim.modeling.*"
+    ],
+    "topics": [
+      "External Loads",
+      "Walking"
+    ]
+  }
+]

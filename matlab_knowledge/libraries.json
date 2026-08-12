@@ -1,0 +1,18 @@
+{
+  "MoCapTools": {
+    "path": "/home/sparky/MatlabRepo/Raw/MoCapTools",
+    "files": 415
+  },
+  "MatlabStaticOptimization": {
+    "path": "/home/sparky/MatlabRepo/Raw/MatlabStaticOptimization",
+    "files": 9
+  },
+  "SlackMatlab": {
+    "path": "/home/sparky/MatlabRepo/Raw/SlackMatlab",
+    "files": 12
+  },
+  "OpenSim": {
+    "path": "/home/sparky/MatlabRepo/Raw/OpenSim",
+    "files": 155
+  }
+}

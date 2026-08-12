@@ -1,0 +1,30 @@
+{
+  "name": "BTK",
+  "type": "MATLAB toolbox",
+  "capabilities": [
+    {
+      "name": "read_c3d",
+      "description": "Read motion-capture acquisition data from C3D files.",
+      "inputs": ["C3D file"],
+      "outputs": ["acquisition"]
+    },
+    {
+      "name": "access_marker_data",
+      "description": "Access marker trajectory data from a C3D acquisition.",
+      "inputs": ["acquisition"],
+      "outputs": ["marker trajectories"]
+    },
+    {
+      "name": "access_analog_data",
+      "description": "Access analog channel data from a C3D acquisition.",
+      "inputs": ["acquisition"],
+      "outputs": ["analog trajectories"]
+    },
+    {
+      "name": "access_events",
+      "description": "Access event information stored in a C3D acquisition.",
+      "inputs": ["acquisition"],
+      "outputs": ["events"]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "knowledge_base": {
+    "name": "General Biomechanics Engineering Knowledge",
+    "version": "0.1",
+    "purpose": "Generalizable engineering knowledge for biomechanics data processing and musculoskeletal analysis."
+  },
+  "documents": [
+    {
+      "id": "biomechanics:workflow:general",
+      "title": "General experimental biomechanics workflow",
+      "concept": "biomechanics workflow",
+      "description": "Biomechanics workflows commonly combine motion capture, force measurements, physiological measurements, model-based analysis, quality control, and statistical analysis.",
+      "workflow": [
+        "experimental_data_import",
+        "data_quality_control",
+        "marker_processing",
+        "force_processing",
+        "EMG_processing",
+        "event_detection",
+        "model_preparation",
+        "OpenSim_analysis",
+        "subject_level_processing",
+        "group_level_analysis",
+        "visualization"
+      ],
+      "principles": [
+        "Raw experimental data should be preserved.",
+        "Each processing stage should have explicit inputs and outputs.",
+        "Timing between measurement systems must be validated.",
+        "Coordinate systems must be documented.",
+        "Units must be documented and checked.",
+        "Quality-control decisions should be recorded.",
+        "Subject-level processing should be separated from group-level statistics.",
+        "Project-specific assumptions should not silently become general assumptions."
+      ],
+      "generalizable": true,
+      "source": "engineering_principle"
+    },
+    {
+      "id": "biomechanics:engineering:quality_control",
+      "title": "Biomechanics quality control",
+      "concept": "biomechanics quality control",
+      "description": "Biomechanics processing should include automated checks for timing, dimensions, units, missing data, physical plausibility, and coordinate conventions.",
+      "checks": [
+        "file existence",
+        "required variables",
+        "sample counts",
+        "sampling frequency",
+        "time monotonicity",
+        "missing values",
+        "coordinate conventions",
+        "units",
+        "physical plausibility",
+        "event consistency",
+        "cross-system synchronization"
+      ],
+      "generalizable": true,
+      "source": "engineering_principle"
+    }
+  ]
+}

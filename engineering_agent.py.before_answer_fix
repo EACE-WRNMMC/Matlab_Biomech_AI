@@ -1,0 +1,1760 @@
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+
+# ============================================================
+# PATHS
+# ============================================================
+
+BASE = Path("/home/sparky/matlab-ai-assistant")
+
+KNOWLEDGE = BASE / "knowledge"
+
+OPENSIM_KNOWLEDGE = (
+    KNOWLEDGE / "opensim" / "core_workflows.json"
+)
+
+EXPERT_KNOWLEDGE = (
+    KNOWLEDGE / "expert" / "expert_knowledge.json"
+)
+
+
+# ============================================================
+# GENERAL HELPERS
+# ============================================================
+
+def load_json(path: Path) -> Any:
+    """Load a JSON file safely."""
+
+    if not path.exists():
+        return {}
+
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def normalize_text(value: Any) -> str:
+    """Convert arbitrary values to searchable lowercase text."""
+
+    if value is None:
+        return ""
+
+    if isinstance(value, str):
+        return value.lower()
+
+    if isinstance(value, (list, tuple)):
+        return " ".join(
+            normalize_text(item)
+            for item in value
+        )
+
+    if isinstance(value, dict):
+        return " ".join(
+            normalize_text(key)
+            + " "
+            + normalize_text(val)
+            for key, val in value.items()
+        )
+
+    return str(value).lower()
+
+
+def unique_dicts(
+    items: List[Dict[str, Any]],
+    key: str,
+) -> List[Dict[str, Any]]:
+    """Return dictionaries uniquely identified by a field."""
+
+    seen = set()
+    result = []
+
+    for item in items:
+        value = item.get(key)
+
+        if value is None:
+            value = json.dumps(
+                item,
+                sort_keys=True,
+                default=str,
+            )
+
+        if value in seen:
+            continue
+
+        seen.add(value)
+        result.append(item)
+
+    return result
+
+
+# ============================================================
+# DOCUMENT NORMALIZATION
+# ============================================================
+
+def normalize_documents(
+    data: Any,
+) -> List[Dict[str, Any]]:
+    """
+    Convert several possible JSON knowledge structures
+    into a flat list of documents.
+    """
+
+    if not data:
+        return []
+
+    if isinstance(data, list):
+        return [
+            item
+            for item in data
+            if isinstance(item, dict)
+        ]
+
+    if not isinstance(data, dict):
+        return []
+
+    for key in (
+        "documents",
+        "knowledge",
+        "items",
+        "entries",
+        "records",
+    ):
+        value = data.get(key)
+
+        if isinstance(value, list):
+            return [
+                item
+                for item in value
+                if isinstance(item, dict)
+            ]
+
+    documents = []
+
+    def walk(value: Any) -> None:
+        if isinstance(value, list):
+            for item in value:
+                walk(item)
+            return
+
+        if not isinstance(value, dict):
+            return
+
+        if any(
+            key in value
+            for key in (
+                "id",
+                "title",
+                "concept",
+                "question",
+                "description",
+                "answer",
+            )
+        ):
+            documents.append(value)
+            return
+
+        for child in value.values():
+            walk(child)
+
+    walk(data)
+
+    return unique_dicts(
+        documents,
+        "id",
+    )
+
+
+# ============================================================
+# SEARCH
+# ============================================================
+
+def tokenize(text: str) -> List[str]:
+    """Tokenize searchable text."""
+
+    return re.findall(
+        r"[a-zA-Z0-9_]+",
+        text.lower(),
+    )
+
+
+def phrase_score(
+    query: str,
+    document_text: str,
+) -> float:
+    """Estimate how strongly the query appears as a phrase."""
+
+    q = " ".join(tokenize(query))
+    d = " ".join(tokenize(document_text))
+
+    if not q:
+        return 0.0
+
+    if q in d:
+        return 1.0
+
+    words = tokenize(query)
+
+    if len(words) < 2:
+        return 0.0
+
+    phrase_hits = 0
+
+    for i in range(len(words) - 1):
+        phrase = (
+            f"{words[i]} {words[i + 1]}"
+        )
+
+        if phrase in d:
+            phrase_hits += 1
+
+    if phrase_hits:
+        return min(
+            0.75,
+            phrase_hits / max(
+                1,
+                len(words) - 1,
+            ),
+        )
+
+    return 0.0
+
+
+def lexical_score(
+    query: str,
+    document_text: str,
+) -> float:
+    """Calculate normalized lexical similarity."""
+
+    query_tokens = set(
+        tokenize(query)
+    )
+
+    document_tokens = set(
+        tokenize(document_text)
+    )
+
+    if not query_tokens or not document_tokens:
+        return 0.0
+
+    overlap = query_tokens.intersection(
+        document_tokens
+    )
+
+    return len(overlap) / len(query_tokens)
+
+
+def score_document(
+    query: str,
+    document: Dict[str, Any],
+) -> Tuple[float, float, float]:
+    """Return overall, lexical, and phrase scores."""
+
+    text = normalize_text(document)
+
+    lexical = lexical_score(
+        query,
+        text,
+    )
+
+    phrase = phrase_score(
+        query,
+        text,
+    )
+
+    score = (
+        0.50 * lexical
+        + 0.25 * phrase
+        + 0.25 * min(
+            1.0,
+            lexical + phrase,
+        )
+    )
+
+    return (
+        round(score, 4),
+        round(lexical, 4),
+        round(phrase, 4),
+    )
+
+
+# ============================================================
+# IMPLEMENTATION INTENT
+# ============================================================
+
+IMPLEMENTATION_TERMS = {
+    "write",
+    "create",
+    "implement",
+    "implementation",
+    "function",
+    "script",
+    "code",
+    "matlab",
+    "program",
+    "generate",
+    "modify",
+    "build",
+    "convert",
+    "conversion",
+    "file",
+    "files",
+    "workflow",
+    "pipeline",
+    "api",
+    "tool",
+    "algorithm",
+}
+
+
+IMPLEMENTATION_PHRASES = (
+    "how should i write",
+    "how do i write",
+    "how can i write",
+    "how should i create",
+    "how do i create",
+    "how can i create",
+    "write a matlab",
+    "matlab function",
+    "matlab script",
+    "write a function",
+    "create a function",
+    "implement",
+    "implementation",
+    "generate a script",
+    "generate code",
+    "convert",
+    "create an opensim",
+    "write an opensim",
+)
+
+
+def detect_implementation_intent(
+    question: str,
+) -> bool:
+    """Determine whether a question asks for implementation guidance."""
+
+    text = question.lower().strip()
+
+    for phrase in IMPLEMENTATION_PHRASES:
+        if phrase in text:
+            return True
+
+    tokens = set(tokenize(text))
+
+    if "matlab" in tokens:
+        return True
+
+    if "function" in tokens and (
+        "write" in tokens
+        or "create" in tokens
+        or "make" in tokens
+        or "implement" in tokens
+    ):
+        return True
+
+    if "script" in tokens and (
+        "write" in tokens
+        or "create" in tokens
+        or "generate" in tokens
+    ):
+        return True
+
+    if tokens.intersection(
+        IMPLEMENTATION_TERMS
+    ) and any(
+        token in tokens
+        for token in (
+            "how",
+            "write",
+            "create",
+            "implement",
+            "generate",
+            "build",
+            "convert",
+        )
+    ):
+        return True
+
+    return False
+
+
+def detect_intent(
+    question: str,
+) -> str:
+    """Classify the engineering question."""
+
+    if detect_implementation_intent(
+        question
+    ):
+        return "implementation"
+
+    return "general"
+
+
+# ============================================================
+# CODEBASE JSON DISCOVERY
+# ============================================================
+
+def discover_codebase_json_files() -> List[Path]:
+    """
+    Discover JSON files that may contain indexed repository
+    knowledge.
+    """
+
+    candidates = []
+
+    search_roots = [
+        KNOWLEDGE,
+        BASE / "data",
+        BASE / "index",
+        BASE / "indexes",
+    ]
+
+    filenames = {
+        "codebase.json",
+        "codebase_index.json",
+        "repository.json",
+        "repository_index.json",
+        "project_graph.json",
+        "code_index.json",
+        "knowledge_graph.json",
+        "engineering_knowledge.json",
+    }
+
+    for root in search_roots:
+        if not root.exists():
+            continue
+
+        try:
+            for path in root.rglob("*.json"):
+                if path.name in filenames:
+                    candidates.append(path)
+        except Exception:
+            continue
+
+    return sorted(set(candidates))
+
+
+def normalize_codebase_records(
+    data: Any,
+) -> List[Dict[str, Any]]:
+    """Extract searchable codebase records."""
+
+    records = []
+
+    if not data:
+        return records
+
+    if isinstance(data, list):
+        return [
+            item
+            for item in data
+            if isinstance(item, dict)
+        ]
+
+    if not isinstance(data, dict):
+        return records
+
+    collection_keys = (
+        "files",
+        "functions",
+        "classes",
+        "scripts",
+        "modules",
+        "components",
+        "records",
+        "documents",
+        "nodes",
+        "symbols",
+    )
+
+    for key in collection_keys:
+        value = data.get(key)
+
+        if isinstance(value, list):
+            for item in value:
+                if not isinstance(item, dict):
+                    continue
+
+                record = dict(item)
+                record["_record_type"] = key
+                records.append(record)
+
+    projects = data.get("projects")
+
+    if isinstance(projects, list):
+        for project in projects:
+            if not isinstance(project, dict):
+                continue
+
+            project_name = (
+                project.get("name")
+                or project.get("project")
+            )
+
+            for key in collection_keys:
+                value = project.get(key)
+
+                if not isinstance(value, list):
+                    continue
+
+                for item in value:
+                    if not isinstance(item, dict):
+                        continue
+
+                    record = dict(item)
+                    record["_record_type"] = key
+
+                    if project_name:
+                        record.setdefault(
+                            "project",
+                            project_name,
+                        )
+
+                    records.append(record)
+
+    return records
+
+
+def load_codebase_records(
+    ) -> Tuple[List[Dict[str, Any]], List[Path]]:
+    """Load all discoverable codebase index records."""
+
+    records = []
+    files = discover_codebase_json_files()
+
+    for path in files:
+        data = load_json(path)
+
+        for record in normalize_codebase_records(
+            data
+        ):
+            record["_source_file"] = str(path)
+            records.append(record)
+
+    return records, files
+
+
+# ============================================================
+# KNOWN CODEBASE COMPONENTS
+# ============================================================
+
+KNOWN_CODEBASE_COMPONENTS = [
+    {
+        "name": "OI_ExtLoads",
+        "type": "script",
+        "file": "OI/Scripts/HelperScripts/OI_ExtLoads.m",
+        "project": "OI",
+        "stage": "external_loads",
+        "keywords": [
+            "external",
+            "loads",
+            "opensim",
+            "force",
+            "plate",
+            "mot",
+        ],
+    },
+    {
+        "name": "GRFMotTable_OI",
+        "type": "script",
+        "file": "OI/Scripts/HelperScripts/GRFMotTable_OI.m",
+        "project": "OI",
+        "stage": "external_loads",
+        "keywords": [
+            "grf",
+            "mot",
+            "force",
+            "plate",
+            "external",
+            "loads",
+        ],
+    },
+    {
+        "name": "createExternalLoads_wMoment",
+        "type": "function",
+        "file": (
+            "OI/Scripts/HelperScripts/"
+            "createExternalLoads_wMoment.m"
+        ),
+        "project": "OI",
+        "stage": "external_loads",
+        "keywords": [
+            "external",
+            "loads",
+            "moment",
+            "force",
+            "plate",
+        ],
+    },
+    {
+        "name": "ForcePlateFinder_OI",
+        "type": "script",
+        "file": (
+            "OI/Scripts/HelperScripts/"
+            "ForcePlateFinder_OI.m"
+        ),
+        "project": "OI",
+        "stage": "analysis",
+        "keywords": [
+            "force",
+            "plate",
+            "foot",
+            "contact",
+        ],
+    },
+    {
+        "name": "ForcePlateFinder",
+        "type": "script",
+        "file": (
+            "SpineHealth/Scripts/HelperScripts/"
+            "ForcePlateFinder.m"
+        ),
+        "project": "SpineHealth",
+        "stage": "analysis",
+        "keywords": [
+            "force",
+            "plate",
+            "foot",
+            "contact",
+        ],
+    },
+    {
+        "name": "SFxO_ForcePlateFinder",
+        "type": "script",
+        "file": (
+            "SFxO/Scripts/ProcessingScripts/"
+            "SFxO_ForcePlateFinder.m"
+        ),
+        "project": "SFxO",
+        "stage": "analysis",
+        "keywords": [
+            "force",
+            "plate",
+            "foot",
+            "contact",
+        ],
+    },
+    {
+        "name": "correlateForcePlates",
+        "type": "function",
+        "file": (
+            "/home/sparky/MatlabRepo/Raw/"
+            "MoCapTools/MoCapTools/+Osim/"
+            "correlateForcePlates.m"
+        ),
+        "project": None,
+        "stage": "external_loads",
+        "keywords": [
+            "force",
+            "plate",
+            "correlate",
+            "foot",
+            "side",
+        ],
+    },
+    {
+        "name": "correlateForcePlates2",
+        "type": "function",
+        "file": (
+            "/home/sparky/MatlabRepo/Raw/"
+            "MoCapTools/MoCapTools/+Osim/"
+            "correlateForcePlates2.m"
+        ),
+        "project": None,
+        "stage": "external_loads",
+        "keywords": [
+            "force",
+            "plate",
+            "correlate",
+            "foot",
+        ],
+    },
+    {
+        "name": "isOnForcePlate",
+        "type": "function",
+        "file": (
+            "/home/sparky/MatlabRepo/Raw/"
+            "MoCapTools/MoCapTools/+Osim/"
+            "isOnForcePlate.m"
+        ),
+        "project": None,
+        "stage": "external_loads",
+        "keywords": [
+            "force",
+            "plate",
+            "contact",
+            "markers",
+        ],
+    },
+    {
+        "name": "writeMOT",
+        "type": "function",
+        "file": (
+            "/home/sparky/MatlabRepo/Raw/OpenSim/4.4/"
+            "Code/Matlab/Utilities/osimC3D.m"
+        ),
+        "project": None,
+        "stage": "external_loads",
+        "keywords": [
+            "mot",
+            "write",
+            "force",
+            "plate",
+            "opensim",
+        ],
+    },
+    {
+        "name": "setForces",
+        "type": "function",
+        "file": (
+            "/home/sparky/MatlabRepo/Raw/OpenSim/4.4/"
+            "Code/Matlab/Utilities/osimC3D.m"
+        ),
+        "project": None,
+        "stage": "external_loads",
+        "keywords": [
+            "force",
+            "opensim",
+            "c3d",
+        ],
+    },
+    {
+        "name": "btkGetForcePlatforms",
+        "type": "function",
+        "file": (
+            "/home/sparky/MatlabRepo/Raw/MoCapTools/"
+            "MoCapTools/extlib/btk/@Common/"
+            "btkGetForcePlatforms.m"
+        ),
+        "project": None,
+        "stage": "motion_capture_import",
+        "keywords": [
+            "btk",
+            "force",
+            "platform",
+            "plate",
+        ],
+    },
+    {
+        "name": "btkGetForces",
+        "type": "function",
+        "file": (
+            "/home/sparky/MatlabRepo/Raw/MoCapTools/"
+            "MoCapTools/extlib/btk/@Common/"
+            "btkGetForces.m"
+        ),
+        "project": None,
+        "stage": "motion_capture_import",
+        "keywords": [
+            "btk",
+            "force",
+        ],
+    },
+    {
+        "name": "btkSetForcesValues",
+        "type": "function",
+        "file": (
+            "/home/sparky/MatlabRepo/Raw/"
+            "MoCapTools/MoCapTools/extlib/"
+            "btk/@Common/btkSetForcesValues.m"
+        ),
+        "project": None,
+        "stage": "motion_capture_import",
+        "keywords": [
+            "btk",
+            "force",
+        ],
+    },
+]
+
+
+def search_codebase(
+    question: str,
+    records: List[Dict[str, Any]],
+    limit: int = 12,
+) -> List[Dict[str, Any]]:
+    """Search indexed and known codebase components."""
+
+    combined = list(records)
+
+    existing_names = {
+        str(item.get("name", "")).lower()
+        for item in combined
+    }
+
+    for item in KNOWN_CODEBASE_COMPONENTS:
+        if item["name"].lower() not in existing_names:
+            combined.append(item)
+
+    results = []
+
+    for record in combined:
+        score, lexical, phrase = score_document(
+            question,
+            record,
+        )
+
+        name = str(
+            record.get("name")
+            or record.get("function")
+            or ""
+        ).lower()
+
+        file_name = str(
+            record.get("file")
+            or record.get("path")
+            or ""
+        ).lower()
+
+        query_text = question.lower()
+
+        implementation_boost = 0.0
+
+        if detect_implementation_intent(
+            question
+        ):
+            implementation_boost += 0.10
+
+        if (
+            "force" in query_text
+            and "force" in normalize_text(record)
+        ):
+            implementation_boost += 0.08
+
+        if (
+            "plate" in query_text
+            and "plate" in normalize_text(record)
+        ):
+            implementation_boost += 0.08
+
+        if (
+            "opensim" in query_text
+            and "opensim" in normalize_text(record)
+        ):
+            implementation_boost += 0.08
+
+        if (
+            "matlab" in query_text
+            and file_name.endswith(".m")
+        ):
+            implementation_boost += 0.10
+
+        if any(
+            token in name
+            for token in (
+                "force",
+                "plate",
+                "external",
+                "grf",
+                "mot",
+            )
+        ):
+            implementation_boost += 0.05
+
+        final_score = min(
+            0.99,
+            score + implementation_boost,
+        )
+
+        if final_score <= 0.05:
+            continue
+
+        results.append(
+            {
+                "score": round(
+                    final_score,
+                    4,
+                ),
+                "lexical_score": lexical,
+                "phrase_score": phrase,
+                "source": "codebase",
+                "document": record,
+            }
+        )
+
+    results.sort(
+        key=lambda item: item["score"],
+        reverse=True,
+    )
+
+    return results[:limit]
+
+
+# ============================================================
+# ENGINEERING AGENT
+# ============================================================
+
+class EngineeringAgent:
+    """Engineering knowledge and implementation assistant."""
+
+    def __init__(
+        self,
+        opensim_knowledge: Optional[Any] = None,
+        expert_knowledge: Optional[Any] = None,
+        codebase_records: Optional[
+            List[Dict[str, Any]]
+        ] = None,
+    ):
+
+        self.opensim_data = (
+            opensim_knowledge
+            if opensim_knowledge is not None
+            else load_json(
+                OPENSIM_KNOWLEDGE
+            )
+        )
+
+        self.expert_data = (
+            expert_knowledge
+            if expert_knowledge is not None
+            else load_json(
+                EXPERT_KNOWLEDGE
+            )
+        )
+
+        self.opensim_documents = (
+            normalize_documents(
+                self.opensim_data
+            )
+        )
+
+        self.expert_documents = (
+            normalize_documents(
+                self.expert_data
+            )
+        )
+
+        if codebase_records is None:
+            (
+                self.codebase_records,
+                self.codebase_files,
+            ) = load_codebase_records()
+        else:
+            self.codebase_records = (
+                codebase_records
+            )
+            self.codebase_files = []
+
+    # ========================================================
+    # PUBLIC API
+    # ========================================================
+
+    def answer(
+        self,
+        question: str,
+        project: Optional[str] = None,
+    ) -> Dict[str, Any]:
+
+        question = question.strip()
+
+        if not question:
+            return {
+                "status": "clarification",
+                "confidence": 0.0,
+                "message": (
+                    "Please provide an engineering question."
+                ),
+            }
+
+        intent = detect_intent(
+            question
+        )
+
+        evidence = self.retrieve_evidence(
+            question=question,
+            project=project,
+            intent=intent,
+        )
+
+        confidence, reasons = (
+            self.assess_confidence(
+                question=question,
+                intent=intent,
+                evidence=evidence,
+                project=project,
+            )
+        )
+
+        if confidence < 0.50:
+            return self.build_knowledge_gap(
+                question=question,
+                project=project,
+                intent=intent,
+                evidence=evidence,
+                confidence=confidence,
+            )
+
+        answer = self.generate_answer(
+            question=question,
+            intent=intent,
+            evidence=evidence,
+            project=project,
+        )
+
+        return {
+            "status": "answered",
+            "confidence": round(
+                confidence,
+                3,
+            ),
+            "confidence_reasons": reasons,
+            "project": project,
+            "intent": intent,
+            "answer": answer,
+            "evidence": evidence,
+        }
+
+    # ========================================================
+    # EVIDENCE RETRIEVAL
+    # ========================================================
+
+    def retrieve_evidence(
+        self,
+        question: str,
+        project: Optional[str],
+        intent: str,
+    ) -> Dict[str, Any]:
+
+        opensim = self.search_documents(
+            question,
+            self.opensim_documents,
+            source="opensim_documentation",
+            limit=8,
+        )
+
+        expert = self.search_documents(
+            question,
+            self.expert_documents,
+            source="expert_engineer",
+            limit=8,
+        )
+
+        codebase = []
+
+        if intent == "implementation":
+            codebase = search_codebase(
+                question,
+                self.codebase_records,
+                limit=12,
+            )
+
+        if project:
+            filtered_expert = []
+
+            for item in expert:
+                document = item.get(
+                    "document",
+                    {},
+                )
+
+                document_project = (
+                    document.get("project")
+                )
+
+                if (
+                    document.get(
+                        "generalizable",
+                        False,
+                    )
+                    or document_project is None
+                    or document_project == project
+                ):
+                    filtered_expert.append(item)
+
+            expert = filtered_expert
+
+        return {
+            "opensim": opensim,
+            "expert": expert,
+            "codebase": codebase,
+        }
+
+    def search_documents(
+        self,
+        question: str,
+        documents: List[Dict[str, Any]],
+        source: str,
+        limit: int = 8,
+    ) -> List[Dict[str, Any]]:
+
+        results = []
+
+        for document in documents:
+            score, lexical, phrase = (
+                score_document(
+                    question,
+                    document,
+                )
+            )
+
+            if score <= 0.05:
+                continue
+
+            results.append(
+                {
+                    "score": score,
+                    "lexical_score": lexical,
+                    "phrase_score": phrase,
+                    "source": source,
+                    "generalizable": document.get(
+                        "generalizable",
+                        True,
+                    ),
+                    "document": document,
+                }
+            )
+
+        results.sort(
+            key=lambda item: item["score"],
+            reverse=True,
+        )
+
+        return results[:limit]
+
+    # ========================================================
+    # CONFIDENCE
+    # ========================================================
+
+    def assess_confidence(
+        self,
+        question: str,
+        intent: str,
+        evidence: Dict[str, Any],
+        project: Optional[str],
+    ) -> Tuple[float, List[str]]:
+
+        reasons = []
+
+        opensim = evidence.get(
+            "opensim",
+            [],
+        )
+
+        expert = evidence.get(
+            "expert",
+            [],
+        )
+
+        codebase = evidence.get(
+            "codebase",
+            [],
+        )
+
+        best_opensim = (
+            opensim[0]["score"]
+            if opensim
+            else 0.0
+        )
+
+        general_expert = [
+            item
+            for item in expert
+            if item.get(
+                "generalizable",
+                False,
+            )
+        ]
+
+        project_expert = [
+            item
+            for item in expert
+            if not item.get(
+                "generalizable",
+                True,
+            )
+        ]
+
+        best_expert = (
+            expert[0]["score"]
+            if expert
+            else 0.0
+        )
+
+        best_general_expert = (
+            general_expert[0]["score"]
+            if general_expert
+            else 0.0
+        )
+
+        best_project_expert = (
+            project_expert[0]["score"]
+            if project_expert
+            else 0.0
+        )
+
+        best_codebase = (
+            codebase[0]["score"]
+            if codebase
+            else 0.0
+        )
+
+        if best_general_expert >= 0.35:
+            reasons.append(
+                "Generalizable expert-engineer "
+                "guidance found."
+            )
+
+        if best_project_expert >= 0.35:
+            reasons.append(
+                "Project-specific expert guidance found."
+            )
+
+        if best_opensim >= 0.25:
+            reasons.append(
+                "General OpenSim documentation "
+                "evidence found."
+            )
+
+        if intent == "implementation":
+            if best_codebase >= 0.35:
+                reasons.append(
+                    "Relevant implementation examples "
+                    "found in the codebase."
+                )
+            elif self.codebase_records or (
+                KNOWN_CODEBASE_COMPONENTS
+            ):
+                reasons.append(
+                    "Implementation search is available "
+                    "but no strong direct code match was found."
+                )
+
+        # ----------------------------------------------------
+        # Confidence model
+        # ----------------------------------------------------
+
+        if intent == "implementation":
+
+            confidence = (
+                0.30 * best_opensim
+                + 0.30 * best_general_expert
+                + 0.25 * best_codebase
+                + 0.15 * best_project_expert
+            )
+
+            # If there is strong direct expert guidance,
+            # implementation confidence can rise further.
+            if best_general_expert >= 0.75:
+                confidence += 0.15
+
+            if best_codebase >= 0.70:
+                confidence += 0.10
+
+        else:
+
+            confidence = (
+                0.45 * best_opensim
+                + 0.45 * best_general_expert
+                + 0.10 * best_project_expert
+            )
+
+            if best_general_expert >= 0.80:
+                confidence += 0.10
+
+        # A direct expert answer is especially strong.
+        if best_expert >= 0.90:
+            confidence += 0.08
+
+        confidence = min(
+            0.99,
+            max(
+                0.0,
+                confidence,
+            ),
+        )
+
+        if not reasons:
+            reasons.append(
+                "No sufficiently strong evidence "
+                "was found."
+            )
+
+        return (
+            round(confidence, 4),
+            reasons,
+        )
+
+    # ========================================================
+    # ANSWER GENERATION
+    # ========================================================
+
+    def generate_answer(
+        self,
+        question: str,
+        intent: str,
+        evidence: Dict[str, Any],
+        project: Optional[str],
+    ) -> str:
+
+        expert = evidence.get(
+            "expert",
+            [],
+        )
+
+        opensim = evidence.get(
+            "opensim",
+            [],
+        )
+
+        codebase = evidence.get(
+            "codebase",
+            [],
+        )
+
+        # ----------------------------------------------------
+        # Strong direct expert answer
+        # ----------------------------------------------------
+
+        if expert:
+            best_expert = expert[0]
+
+            if best_expert["score"] >= 0.70:
+                document = best_expert.get(
+                    "document",
+                    {},
+                )
+
+                answer = document.get(
+                    "answer"
+                )
+
+                if answer:
+                    if (
+                        intent == "implementation"
+                        and codebase
+                    ):
+                        return (
+                            str(answer)
+                            + "\n\n"
+                            + self.format_codebase_guidance(
+                                codebase
+                            )
+                        )
+
+                    return str(answer)
+
+                description = document.get(
+                    "description"
+                )
+
+                if description:
+                    return str(description)
+
+        # ----------------------------------------------------
+        # Implementation answer
+        # ----------------------------------------------------
+
+        if intent == "implementation":
+            return self.generate_implementation_answer(
+                question=question,
+                opensim=opensim,
+                expert=expert,
+                codebase=codebase,
+                project=project,
+            )
+
+        # ----------------------------------------------------
+        # General answer
+        # ----------------------------------------------------
+
+        return self.generate_general_answer(
+            question=question,
+            opensim=opensim,
+            expert=expert,
+        )
+
+    def generate_general_answer(
+        self,
+        question: str,
+        opensim: List[Dict[str, Any]],
+        expert: List[Dict[str, Any]],
+    ) -> str:
+
+        parts = []
+
+        if expert:
+            document = expert[0].get(
+                "document",
+                {},
+            )
+
+            answer = document.get(
+                "answer"
+            )
+
+            if answer:
+                parts.append(
+                    str(answer)
+                )
+
+        if opensim:
+            document = opensim[0].get(
+                "document",
+                {},
+            )
+
+            description = document.get(
+                "description"
+            )
+
+            if description:
+                parts.append(
+                    str(description)
+                )
+
+            principles = document.get(
+                "principles",
+                [],
+            )
+
+            if principles:
+                parts.append(
+                    "Relevant engineering principles: "
+                    + "; ".join(
+                        str(item)
+                        for item in principles[:4]
+                    )
+                    + "."
+                )
+
+        if parts:
+            return "\n\n".join(parts)
+
+        return (
+            "The available engineering knowledge "
+            "does not contain enough direct information "
+            "to answer this reliably."
+        )
+
+    def generate_implementation_answer(
+        self,
+        question: str,
+        opensim: List[Dict[str, Any]],
+        expert: List[Dict[str, Any]],
+        codebase: List[Dict[str, Any]],
+        project: Optional[str],
+    ) -> str:
+
+        parts = []
+
+        if expert:
+            document = expert[0].get(
+                "document",
+                {},
+            )
+
+            answer = document.get(
+                "answer"
+            )
+
+            if answer:
+                parts.append(
+                    str(answer)
+                )
+
+            notes = document.get(
+                "implementation_notes",
+                [],
+            )
+
+            if notes:
+                parts.append(
+                    "Implementation guidance:\n"
+                    + "\n".join(
+                        "- "
+                        + str(note)
+                        for note in notes[:8]
+                    )
+                )
+
+        if opensim:
+            document = opensim[0].get(
+                "document",
+                {},
+            )
+
+            requirements = document.get(
+                "requirements",
+                [],
+            )
+
+            implementation_notes = document.get(
+                "implementation_notes",
+                [],
+            )
+
+            if requirements:
+                parts.append(
+                    "OpenSim requirements:\n"
+                    + "\n".join(
+                        "- "
+                        + str(item)
+                        for item in requirements[:8]
+                    )
+                )
+
+            if implementation_notes:
+                parts.append(
+                    "OpenSim implementation considerations:\n"
+                    + "\n".join(
+                        "- "
+                        + str(item)
+                        for item in implementation_notes[:8]
+                    )
+                )
+
+        if codebase:
+            parts.append(
+                self.format_codebase_guidance(
+                    codebase
+                )
+            )
+
+        if not parts:
+            parts.append(
+                "The knowledge base does not contain "
+                "enough implementation-specific guidance "
+                "to safely generate the requested implementation."
+            )
+
+        return "\n\n".join(parts)
+
+    def format_codebase_guidance(
+        self,
+        codebase: List[Dict[str, Any]],
+    ) -> str:
+
+        lines = [
+            "Relevant existing codebase components:"
+        ]
+
+        seen = set()
+
+        for item in codebase[:8]:
+            document = item.get(
+                "document",
+                {},
+            )
+
+            name = str(
+                document.get("name")
+                or document.get("function")
+                or "unknown"
+            )
+
+            file_name = str(
+                document.get("file")
+                or document.get("path")
+                or ""
+            )
+
+            project = document.get(
+                "project"
+            )
+
+            key = (
+                name.lower(),
+                file_name.lower(),
+            )
+
+            if key in seen:
+                continue
+
+            seen.add(key)
+
+            line = f"- {name}"
+
+            if file_name:
+                line += f": {file_name}"
+
+            if project:
+                line += (
+                    f" (project: {project})"
+                )
+
+            lines.append(line)
+
+        return "\n".join(lines)
+
+    # ========================================================
+    # KNOWLEDGE GAP
+    # ========================================================
+
+    def build_knowledge_gap(
+        self,
+        question: str,
+        project: Optional[str],
+        intent: str,
+        evidence: Dict[str, Any],
+        confidence: float,
+    ) -> Dict[str, Any]:
+
+        if intent == "implementation":
+            expert_questions = [
+                "What inputs and outputs should the implementation have?",
+                "Which engineering convention should the implementation follow?",
+                "Which existing code should serve as the reference implementation?",
+                "What validation checks must the implementation perform?",
+            ]
+        else:
+            expert_questions = [
+                "What engineering convention should this project use?",
+                "Which measurements or inputs are available?",
+                "What output or analysis is required?",
+                "Are there project-specific constraints to follow?",
+            ]
+
+        return {
+            "status": "knowledge_gap",
+            "confidence": round(
+                confidence,
+                3,
+            ),
+            "message": (
+                "The current knowledge base does not "
+                "contain enough information to answer "
+                "this reliably."
+            ),
+            "knowledge_gaps": [
+                (
+                    "The available knowledge does not "
+                    "contain sufficient direct guidance "
+                    "for this question."
+                ),
+                (
+                    "Additional engineering context or "
+                    "implementation evidence is required."
+                ),
+            ],
+            "expert_questions": expert_questions,
+        }
+
+    # ========================================================
+    # SUMMARY
+    # ========================================================
+
+    def summary(self) -> Dict[str, Any]:
+        """Return a summary of available knowledge."""
+
+        generalizable_expert = sum(
+            1
+            for document in self.expert_documents
+            if document.get(
+                "generalizable",
+                False,
+            )
+        )
+
+        project_specific_expert = sum(
+            1
+            for document in self.expert_documents
+            if not document.get(
+                "generalizable",
+                True,
+            )
+        )
+
+        return {
+            "opensim_documents": len(
+                self.opensim_documents
+            ),
+            "expert_documents": len(
+                self.expert_documents
+            ),
+            "generalizable_expert_documents": (
+                generalizable_expert
+            ),
+            "project_specific_expert_documents": (
+                project_specific_expert
+            ),
+            "expert_search_available": bool(
+                self.expert_documents
+            ),
+            "codebase_records": len(
+                self.codebase_records
+            ),
+            "codebase_index_files": [
+                str(path)
+                for path in self.codebase_files
+            ],
+            "implementation_search_available": bool(
+                self.codebase_records
+                or KNOWN_CODEBASE_COMPONENTS
+            ),
+            "opensim_knowledge_file": str(
+                OPENSIM_KNOWLEDGE
+            ),
+            "expert_knowledge_file": str(
+                EXPERT_KNOWLEDGE
+            ),
+        }
+
+
+# ============================================================
+# CLI
+# ============================================================
+
+def main() -> int:
+    """Command-line entry point."""
+
+    agent = EngineeringAgent()
+
+    if len(sys.argv) < 2:
+        print(
+            json.dumps(
+                {
+                    "status": "usage",
+                    "message": (
+                        "Usage: python -m "
+                        "engineering_agent "
+                        "\"your engineering question\""
+                    ),
+                },
+                indent=2,
+            )
+        )
+        return 0
+
+    if (
+        len(sys.argv) == 2
+        and sys.argv[1].lower() == "summary"
+    ):
+        print(
+            json.dumps(
+                agent.summary(),
+                indent=2,
+            )
+        )
+        return 0
+
+    question = " ".join(
+        sys.argv[1:]
+    )
+
+    result = agent.answer(
+        question
+    )
+
+    print(
+        json.dumps(
+            result,
+            indent=2,
+            default=str,
+        )
+    )
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(
+        main()
+    )
+

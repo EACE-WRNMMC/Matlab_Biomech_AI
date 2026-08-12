@@ -1,0 +1,43 @@
+{
+  "InverseKinematicsTool": {
+    "type": "OpenSim API class",
+    "purpose": "Performs inverse kinematics with a given model.",
+    "inputs": [
+      "model",
+      "marker_file",
+      "IK task configuration"
+    ],
+    "outputs": [
+      "model coordinate trajectories"
+    ],
+    "matlab_available": true,
+    "authority": "OpenSim API documentation"
+  },
+
+  "InverseDynamicsTool": {
+    "type": "OpenSim API class",
+    "purpose": "Performs inverse dynamics with a given model.",
+    "inputs": [
+      "model",
+      "coordinate trajectories",
+      "external loads when required"
+    ],
+    "outputs": [
+      "generalized forces"
+    ],
+    "matlab_available": true,
+    "authority": "OpenSim API documentation"
+  },
+
+  "ExternalLoads": {
+    "type": "OpenSim API class",
+    "purpose": "Represents external loads applied to an OpenSim model.",
+    "authority": "OpenSim API documentation"
+  },
+
+  "Model": {
+    "type": "OpenSim API class",
+    "purpose": "Represents the musculoskeletal model.",
+    "authority": "OpenSim API documentation"
+  }
+}

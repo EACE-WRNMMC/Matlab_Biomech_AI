@@ -1,0 +1,17 @@
+[
+  {
+    "name": "OI",
+    "type": "research_project",
+    "path": "/home/sparky/MatlabRepo/Raw/OI"
+  },
+  {
+    "name": "SFxO",
+    "type": "research_project",
+    "path": "/home/sparky/MatlabRepo/Raw/SFxO"
+  },
+  {
+    "name": "SpineHealth",
+    "type": "research_project",
+    "path": "/home/sparky/MatlabRepo/Raw/SpineHealth"
+  }
+]

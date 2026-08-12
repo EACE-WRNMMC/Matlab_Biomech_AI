@@ -1,0 +1,69 @@
+{
+  "knowledge_base": {
+    "name": "General MATLAB Engineering Knowledge",
+    "version": "0.1",
+    "purpose": "Generalizable engineering knowledge for designing, implementing, testing, validating, and maintaining MATLAB code."
+  },
+  "documents": [
+    {
+      "id": "matlab:engineering:function_design",
+      "title": "MATLAB function design",
+      "concept": "MATLAB function design",
+      "description": "Engineering MATLAB functions should have explicit inputs and outputs, validate assumptions, avoid hidden state, and separate computation from file I/O when practical.",
+      "principles": [
+        "Function inputs should make important engineering assumptions explicit.",
+        "Functions should validate dimensions, units, ranges, and required fields.",
+        "Avoid silently assuming coordinate systems, sampling rates, units, or naming conventions.",
+        "Separate data processing from file writing when practical.",
+        "Preserve original experimental data and write derived outputs separately.",
+        "Use predictable and documented output structures.",
+        "Functions should fail clearly when required assumptions are violated."
+      ],
+      "common_errors": [
+        "Hard-coded paths.",
+        "Hidden coordinate transformations.",
+        "Undocumented units.",
+        "Dimension mismatches.",
+        "Silent NaN propagation.",
+        "Overwriting source data.",
+        "Assuming variable names without validation."
+      ],
+      "generalizable": true,
+      "source": "engineering_principle"
+    },
+    {
+      "id": "matlab:engineering:data_processing",
+      "title": "MATLAB engineering data processing",
+      "concept": "engineering data processing",
+      "description": "Experimental engineering data should be processed through explicit, reproducible stages with validation at each stage.",
+      "principles": [
+        "Preserve raw measurements.",
+        "Record processing assumptions.",
+        "Validate sampling and timing before combining signals.",
+        "Validate dimensions before mathematical operations.",
+        "Make filtering parameters explicit.",
+        "Track units throughout transformations.",
+        "Generate quality-control information alongside processed data."
+      ],
+      "generalizable": true,
+      "source": "engineering_principle"
+    },
+    {
+      "id": "matlab:engineering:testing",
+      "title": "MATLAB engineering testing",
+      "concept": "MATLAB testing",
+      "description": "Engineering MATLAB code should be tested using representative data, edge cases, dimensional checks, and known expected results.",
+      "principles": [
+        "Test normal inputs.",
+        "Test empty and missing inputs.",
+        "Test incorrect dimensions.",
+        "Test NaN and Inf handling.",
+        "Test unit and coordinate transformations against known cases.",
+        "Test file-writing functions by reading the generated files back.",
+        "Use small synthetic datasets before processing experimental datasets."
+      ],
+      "generalizable": true,
+      "source": "engineering_principle"
+    }
+  ]
+}

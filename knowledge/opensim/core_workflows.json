@@ -1,0 +1,589 @@
+{
+"knowledge_base": {
+"name": "OpenSim General Engineering Knowledge",
+"version": "0.2",
+"purpose": "Generalizable engineering knowledge for designing, implementing, validating, and analyzing OpenSim biomechanics workflows. This knowledge is intentionally independent of any single research project.",
+"source_policy": {
+"primary": "opensim_documentation",
+"secondary": "expert_engineer",
+"project_examples": "implementation_examples_only"
+}
+},
+
+"documents": [
+
+{
+  "id": "opensim:workflow:general",
+  "title": "General OpenSim biomechanics workflow",
+  "concept": "OpenSim processing workflow",
+
+  "purpose": "Provide a general framework for converting experimental biomechanics data into OpenSim analyses.",
+
+  "description": "A common experimental biomechanics workflow can include experimental-data import, marker processing, model scaling, inverse kinematics, external-load processing, inverse dynamics, and optional muscle-driven analyses.",
+
+  "workflow": [
+    "experimental_data_import",
+    "marker_processing",
+    "model_scaling",
+    "inverse_kinematics",
+    "external_load_processing",
+    "inverse_dynamics",
+    "muscle_analysis",
+    "subject_level_postprocessing",
+    "group_level_statistics",
+    "visualization"
+  ],
+
+  "principles": [
+    "Each processing stage should have clearly defined inputs and outputs.",
+    "Intermediate files should be preserved so individual stages can be inspected and rerun.",
+    "The workflow should distinguish experimental measurements from derived OpenSim quantities.",
+    "Subject-specific processing should be separated from group-level analysis.",
+    "Analysis scripts should consume standardized outputs from subject processing rather than reaching into arbitrary intermediate files.",
+    "A new project should use the general OpenSim workflow as a template rather than copying the architecture of an existing project blindly."
+  ],
+
+  "requirements": [
+    "A valid OpenSim model is required for model-based analyses.",
+    "Experimental data must have documented units and coordinate conventions.",
+    "Processing stages must use compatible time ranges and sampling conventions.",
+    "External loads must be correctly associated with the model before kinetic analyses.",
+    "Subject-level outputs must be standardized before statistical analysis."
+  ],
+
+  "outputs": [
+    "subject-specific OpenSim models",
+    "inverse kinematics results",
+    "external-load files",
+    "inverse dynamics results",
+    "muscle-analysis results when applicable",
+    "subject-level summary data",
+    "group-level statistical datasets",
+    "figures and tables"
+  ],
+
+  "common_errors": [
+    "Mixing coordinate conventions between experimental data and OpenSim.",
+    "Using inconsistent time ranges between kinematics and kinetics.",
+    "Overwriting intermediate results rather than preserving processing stages.",
+    "Performing group statistics directly on heterogeneous subject files.",
+    "Allowing project-specific naming conventions to become implicit assumptions in general processing code."
+  ],
+
+  "questions": [
+    "What experimental measurements are available?",
+    "What movement or task is being analyzed?",
+    "What OpenSim model will be used?",
+    "Which quantities are the primary scientific outcomes?",
+    "Are analyses performed independently for each trial or after averaging trials?",
+    "What subject-level quantities should feed the statistical analysis?"
+  ],
+
+  "related_concepts": [
+    "scaling",
+    "inverse kinematics",
+    "external loads",
+    "inverse dynamics",
+    "static optimization",
+    "subject-level analysis",
+    "group statistics"
+  ],
+
+  "generalizable": true,
+  "source": "opensim_documentation",
+  "source_file": "knowledge/opensim/core_workflows.json"
+},
+
+
+{
+  "id": "opensim:workflow:scaling",
+  "title": "OpenSim model scaling",
+  "concept": "scaling",
+
+  "purpose": "Adapt a generic musculoskeletal model to subject-specific anthropometry and experimental marker locations.",
+
+  "description": "OpenSim scaling adjusts model body dimensions and marker locations using subject measurements and experimental marker data.",
+
+  "principles": [
+    "Scaling produces a subject-specific model from a generic model.",
+    "Body scale factors should reflect the anatomical measurements used to characterize the subject.",
+    "Marker placement and model marker definitions must be consistent with the experimental marker set.",
+    "Scaling should be validated before downstream kinematic and kinetic analyses.",
+    "Virtual or model-only markers may require explicit adjustment when a generic model does not directly correspond to the experimental setup."
+  ],
+
+  "inputs": [
+    "generic OpenSim model",
+    "static experimental marker data",
+    "subject anthropometric measurements",
+    "marker set",
+    "scale factors or measurements"
+  ],
+
+  "outputs": [
+    "subject-specific OpenSim model",
+    "scaled marker set",
+    "scale factors",
+    "scaling report or validation information"
+  ],
+
+  "common_errors": [
+    "Incorrect marker-to-model correspondence.",
+    "Using incorrect anthropometric measurements.",
+    "Ignoring coordinate-system differences.",
+    "Proceeding to IK without validating the scaled model.",
+    "Treating a generic model's marker locations as automatically appropriate for every experimental setup."
+  ],
+
+  "questions": [
+    "What generic OpenSim model is being used?",
+    "What static trial data are available?",
+    "Which anthropometric measurements are available?",
+    "Are virtual markers required?",
+    "Does the experimental marker set differ from the model marker set?"
+  ],
+
+  "related_concepts": [
+    "marker processing",
+    "static trial",
+    "virtual markers",
+    "inverse kinematics"
+  ],
+
+  "generalizable": true,
+  "source": "opensim_documentation",
+  "source_file": "knowledge/opensim/core_workflows.json"
+},
+
+
+{
+  "id": "opensim:workflow:ik",
+  "title": "OpenSim inverse kinematics",
+  "concept": "inverse kinematics",
+
+  "purpose": "Estimate OpenSim model coordinates from experimental marker trajectories.",
+
+  "description": "Inverse kinematics estimates model joint coordinates that best reproduce experimental marker trajectories according to the specified marker/task weights and constraints.",
+
+  "principles": [
+    "IK maps experimental marker trajectories onto the coordinates of a subject-specific model.",
+    "Marker definitions and experimental marker trajectories must correspond correctly.",
+    "Marker/task weights influence the resulting solution.",
+    "The analysis time interval must correspond to the experimental data being analyzed.",
+    "IK results should be inspected for marker errors and implausible coordinate behavior before kinetic analyses."
+  ],
+
+  "inputs": [
+    "subject-specific OpenSim model",
+    "experimental marker trajectory file",
+    "IK task/marker definitions",
+    "time range"
+  ],
+
+  "outputs": [
+    "OpenSim motion file",
+    "coordinate trajectories",
+    "marker-error information"
+  ],
+
+  "common_errors": [
+    "Incorrect marker names.",
+    "Incorrect marker weights.",
+    "Poor model scaling.",
+    "Incorrect time range.",
+    "Large marker errors caused by bad experimental data.",
+    "Attempting to interpret IK results without checking tracking quality."
+  ],
+
+  "questions": [
+    "What marker trajectory format is available?",
+    "What marker set does the model expect?",
+    "Which markers require special weighting?",
+    "What time range should be processed?",
+    "How will IK quality be evaluated?"
+  ],
+
+  "related_concepts": [
+    "scaling",
+    "marker processing",
+    "coordinate trajectories",
+    "inverse dynamics"
+  ],
+
+  "generalizable": true,
+  "source": "opensim_documentation",
+  "source_file": "knowledge/opensim/core_workflows.json"
+},
+
+
+{
+  "id": "opensim:workflow:external_loads",
+  "title": "OpenSim external loads",
+  "concept": "external loads",
+
+  "purpose": "Represent experimentally measured or otherwise specified external forces and moments during OpenSim analysis.",
+
+  "description": "External-load processing connects experimental force and moment measurements to an OpenSim analysis by defining the force data, application point, body association, coordinate frames, and timing.",
+
+  "principles": [
+    "Every external force that materially affects the modeled motion should be represented appropriately for the intended analysis.",
+    "External-load data must be associated with the correct OpenSim body.",
+    "Force and point data must have explicitly defined coordinate frames.",
+    "Application points such as centers of pressure must be represented consistently with the force data.",
+    "Measured moments or torques must be associated with the appropriate force and reference frame.",
+    "The external-load representation must be temporally compatible with the kinematic data.",
+    "Force-plate measurements commonly require transformation from laboratory coordinates into the conventions used by the OpenSim model.",
+    "External-load definitions are not merely data files; they are a mapping between measured quantities and the mechanical model."
+  ],
+
+  "requirements": [
+    "force data",
+    "known units",
+    "documented coordinate conventions",
+    "body receiving each external force",
+    "force application point when required",
+    "moment/torque data when applicable",
+    "time range",
+    "consistent column naming"
+  ],
+
+  "inputs": [
+    "force-plate data",
+    "center-of-pressure data",
+    "free-moment data when available",
+    "other experimentally measured forces",
+    "OpenSim model",
+    "coordinate-system definition",
+    "time range"
+  ],
+
+  "outputs": [
+    "OpenSim external-load specification",
+    "force data file",
+    "processed ground-reaction-force data",
+    "validated external-load configuration"
+  ],
+
+  "implementation_notes": [
+    "OpenSim external-load specifications reference a force data file and define how individual forces and moments are applied to the model.",
+    "A point force can specify a force applied at a point and optionally an associated torque.",
+    "A body force applies force and torque at the origin of a specified body frame.",
+    "The force data file should use unique column labels.",
+    "The force, point, and torque columns are mapped to ExternalForce definitions.",
+    "The applied body, force frame, and point frame must be explicitly defined.",
+    "External-load setup files can be reused across analyses when their assumptions and coordinate conventions remain valid."
+  ],
+
+  "common_errors": [
+    "Applying a force to the wrong OpenSim body.",
+    "Using the wrong laboratory-to-model coordinate transformation.",
+    "Mixing units.",
+    "Using an incorrect center-of-pressure convention.",
+    "Using force data and kinematics with incompatible time ranges.",
+    "Ignoring free moments when they are required for the intended analysis.",
+    "Incorrectly assigning simultaneous force-plate contacts.",
+    "Using duplicated force-data column labels.",
+    "Assuming force-plate coordinate conventions without verifying them."
+  ],
+
+  "questions": [
+    "How many force plates are available?",
+    "Which foot or body is associated with each force plate?",
+    "What coordinate system does the force-plate system use?",
+    "What units are used for force and moment?",
+    "Are center-of-pressure measurements available?",
+    "Are free moments available?",
+    "How should ambiguous or simultaneous contacts be assigned?",
+    "What OpenSim body should receive each load?",
+    "How are force-plate and OpenSim coordinate systems related?"
+  ],
+
+  "related_concepts": [
+    "force plates",
+    "ground reaction forces",
+    "center of pressure",
+    "free moment",
+    "coordinate systems",
+    "inverse dynamics",
+    "static optimization"
+  ],
+
+  "generalizable": true,
+  "source": "opensim_documentation",
+  "source_file": "knowledge/opensim/core_workflows.json"
+},
+
+
+{
+  "id": "opensim:workflow:id",
+  "title": "OpenSim inverse dynamics",
+  "concept": "inverse dynamics",
+
+  "purpose": "Calculate generalized forces and moments required to produce measured model motion.",
+
+  "description": "Inverse dynamics combines model kinematics, model inertial properties, and external loading to solve for generalized forces and moments.",
+
+  "principles": [
+    "Inverse dynamics is an inverse mechanical problem.",
+    "The measured or estimated motion defines the model kinematics.",
+    "External forces and moments must be represented consistently with the model.",
+    "The resulting generalized forces are dependent on model inertial properties and the applied external loads.",
+    "Inverse dynamics does not directly provide muscle forces.",
+    "Dynamic inconsistencies may appear when measured kinematics and external loads do not adequately satisfy the model's equations of motion."
+  ],
+
+  "inputs": [
+    "subject-specific OpenSim model",
+    "inverse-kinematics motion",
+    "external-load specification",
+    "external-load data",
+    "analysis time range"
+  ],
+
+  "outputs": [
+    "generalized forces",
+    "joint moments",
+    "joint forces where represented by model coordinates",
+    "inverse-dynamics result files"
+  ],
+
+  "common_errors": [
+    "Incorrect external-load definitions.",
+    "Incorrect model scaling or inertial properties.",
+    "Noisy kinematics.",
+    "Inconsistent filtering of kinematics and kinetics.",
+    "Incorrect time ranges.",
+    "Interpreting generalized joint moments as direct measurements of muscle or joint-contact forces."
+  ],
+
+  "questions": [
+    "Which generalized coordinates are primary outcomes?",
+    "What external loads act on the subject?",
+    "How will kinematics be filtered?",
+    "What residual or dynamic-consistency criteria will be used?",
+    "Which portions of the gait cycle should be analyzed?"
+  ],
+
+  "related_concepts": [
+    "external loads",
+    "inverse kinematics",
+    "model scaling",
+    "joint moments",
+    "dynamic consistency"
+  ],
+
+  "generalizable": true,
+  "source": "opensim_documentation",
+  "source_file": "knowledge/opensim/core_workflows.json"
+},
+
+
+{
+  "id": "opensim:workflow:static_optimization",
+  "title": "OpenSim static optimization",
+  "concept": "static optimization",
+
+  "purpose": "Estimate muscle activations and forces from measured motion and model dynamics using an optimization formulation.",
+
+  "description": "Static optimization estimates muscle activations or forces at individual time points subject to the model's mechanical constraints and the selected objective function.",
+
+  "principles": [
+    "Static optimization estimates muscle quantities rather than directly measuring them.",
+    "The selected objective function influences the solution.",
+    "The quality of the solution depends on the quality of the kinematics, model, external loads, and muscle parameters.",
+    "Muscle-force estimates should not be interpreted independently of the assumptions of the model and optimization formulation.",
+    "EMG-informed approaches can introduce experimental muscle-activity information beyond conventional static optimization."
+  ],
+
+  "inputs": [
+    "OpenSim model",
+    "kinematics",
+    "external loads",
+    "muscle parameters",
+    "optimization settings"
+  ],
+
+  "outputs": [
+    "muscle activations",
+    "muscle forces",
+    "optimization results"
+  ],
+
+  "common_errors": [
+    "Using poor kinematics.",
+    "Using incorrect external loads.",
+    "Ignoring muscle-model limitations.",
+    "Interpreting optimization results as uniquely measured muscle forces.",
+    "Using inappropriate optimization objectives."
+  ],
+
+  "questions": [
+    "Which muscles are of interest?",
+    "Are EMG measurements available?",
+    "What optimization objective should be used?",
+    "What constraints should be imposed?",
+    "How should muscle-force results be validated?"
+  ],
+
+  "related_concepts": [
+    "inverse dynamics",
+    "muscle forces",
+    "EMG",
+    "optimization"
+  ],
+
+  "generalizable": true,
+  "source": "opensim_documentation",
+  "source_file": "knowledge/opensim/core_workflows.json"
+},
+
+
+{
+  "id": "opensim:analysis:subject_level",
+  "title": "Subject-level post-processing",
+  "concept": "subject-level analysis",
+
+  "purpose": "Convert trial-level OpenSim results into standardized subject-level outcomes suitable for group analysis.",
+
+  "description": "Subject-level post-processing loads outputs from one or more trials, identifies valid analysis periods, extracts scientific outcomes, and creates standardized subject-level data.",
+
+  "principles": [
+    "Subject-level processing should be independent of group-level statistical analysis.",
+    "Multiple trials should be combined according to an explicitly defined rule.",
+    "The analysis should preserve enough metadata to trace each outcome back to the subject and trial.",
+    "Gait-cycle normalization or other temporal normalization should be performed consistently when required.",
+    "Quality-control decisions should be recorded rather than silently excluding data."
+  ],
+
+  "inputs": [
+    "trial-level OpenSim outputs",
+    "gait events",
+    "subject metadata",
+    "trial metadata",
+    "quality-control information"
+  ],
+
+  "outputs": [
+    "subject-level summary files",
+    "normalized trajectories",
+    "scalar outcome measures",
+    "quality-control flags"
+  ],
+
+  "questions": [
+    "What constitutes a valid trial?",
+    "How should multiple trials be combined?",
+    "Should trajectories be time-normalized?",
+    "Which scalar outcomes should be extracted?",
+    "Which quality-control failures should exclude a trial?"
+  ],
+
+  "generalizable": true,
+  "source": "engineering_principle"
+},
+
+
+{
+  "id": "opensim:analysis:group_level",
+  "title": "Group-level statistical analysis",
+  "concept": "statistical analysis",
+
+  "purpose": "Combine standardized subject-level outcomes into statistical analyses and publication-quality visualizations.",
+
+  "description": "Group-level analysis operates on standardized subject-level data rather than directly processing heterogeneous OpenSim result files.",
+
+  "principles": [
+    "Statistics should operate on a clearly defined analysis dataset.",
+    "Subject should generally be treated as the independent observational unit when appropriate to the study design.",
+    "Repeated trials within a subject should not automatically be treated as independent observations.",
+    "The statistical model should reflect the experimental design.",
+    "Analysis scripts should distinguish descriptive statistics from inferential statistics.",
+    "Figures should be generated from the same standardized dataset used for statistical analysis.",
+    "The analysis pipeline should preserve the mapping from source files to final observations."
+  ],
+
+  "inputs": [
+    "subject-level datasets",
+    "group labels",
+    "experimental-condition labels",
+    "covariates when applicable",
+    "statistical-analysis specification"
+  ],
+
+  "outputs": [
+    "statistical results",
+    "effect estimates",
+    "confidence intervals",
+    "p-values where appropriate",
+    "summary tables",
+    "figures"
+  ],
+
+  "common_errors": [
+    "Treating trials as independent subjects.",
+    "Mixing subject-level and trial-level observations.",
+    "Performing statistics before defining the analysis dataset.",
+    "Silently excluding subjects.",
+    "Generating figures from a dataset different from the statistical dataset."
+  ],
+
+  "questions": [
+    "What is the experimental unit?",
+    "What are the independent groups or conditions?",
+    "Are measurements repeated within subjects?",
+    "What are the primary outcomes?",
+    "What statistical model matches the study design?",
+    "Which figures are required?"
+  ],
+
+  "generalizable": true,
+  "source": "engineering_principle"
+},
+
+
+{
+  "id": "opensim:engineering:validation",
+  "title": "OpenSim workflow validation",
+  "concept": "validation",
+
+  "purpose": "Provide engineering checks that should be performed before trusting downstream OpenSim results.",
+
+  "description": "A robust OpenSim pipeline should validate each processing stage before passing results to subsequent stages.",
+
+  "principles": [
+    "Validation should occur at each major pipeline stage.",
+    "A pipeline should fail loudly when required inputs are missing or inconsistent.",
+    "Automated checks should detect common file, unit, timing, and coordinate-system errors.",
+    "Plots are useful validation tools and should be generated before large-scale processing when appropriate.",
+    "A successful OpenSim tool execution does not necessarily mean the scientific result is correct."
+  ],
+
+  "checks": [
+    "input-file existence",
+    "column-name validation",
+    "unit validation",
+    "time-range validation",
+    "sampling-rate consistency",
+    "marker-name consistency",
+    "IK marker-error inspection",
+    "external-load frame consistency",
+    "force/moment plausibility",
+    "model coordinate plausibility",
+    "inverse-dynamics output completeness",
+    "subject-level dataset completeness"
+  ],
+
+  "questions": [
+    "What automated quality-control checks are required?",
+    "What ranges are physically plausible?",
+    "Which outputs require visual inspection?",
+    "What conditions should stop the pipeline?",
+    "Which warnings should be recorded without stopping processing?"
+  ],
+
+  "generalizable": true,
+  "source": "engineering_principle"
+}
+
+]
+}

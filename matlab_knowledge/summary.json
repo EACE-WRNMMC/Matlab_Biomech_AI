@@ -1,0 +1,44 @@
+[
+  {
+    "name": "MoCapTools",
+    "type": "external_library",
+    "path": "/home/sparky/MatlabRepo/Raw/MoCapTools",
+    "function_count": 0
+  },
+  {
+    "name": "MatlabStaticOptimization",
+    "type": "external_library",
+    "path": "/home/sparky/MatlabRepo/Raw/MatlabStaticOptimization",
+    "function_count": 0
+  },
+  {
+    "name": "SlackMatlab",
+    "type": "external_library",
+    "path": "/home/sparky/MatlabRepo/Raw/SlackMatlab",
+    "function_count": 0
+  },
+  {
+    "name": "OI",
+    "type": "research_project",
+    "path": "/home/sparky/MatlabRepo/Raw/OI",
+    "function_count": 0
+  },
+  {
+    "name": "SFxO",
+    "type": "research_project",
+    "path": "/home/sparky/MatlabRepo/Raw/SFxO",
+    "function_count": 0
+  },
+  {
+    "name": "SpineHealth",
+    "type": "research_project",
+    "path": "/home/sparky/MatlabRepo/Raw/SpineHealth",
+    "function_count": 0
+  },
+  {
+    "name": "OpenSim",
+    "type": "installation",
+    "path": "/home/sparky/MatlabRepo/Raw/OpenSim",
+    "function_count": 0
+  }
+]

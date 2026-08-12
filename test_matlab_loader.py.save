@@ -1,0 +1,17 @@
+C:\Users\guest1\Desktop\MatlabAIPractice\MatlabRepositoryfrom matlab_loader import load_matlab_repository
+
+
+repo = "/path/to/your/matlab/project"
+
+
+documents = load_matlab_repository(repo)
+
+
+print(
+    f"Found {len(documents)} MATLAB functions"
+)
+
+
+for doc in documents[:5]:
+    print("----------------")
+    print(doc.metadata)
